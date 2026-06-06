@@ -1,6 +1,5 @@
 import math
 
-
 class GestureDetector:
 
     FINGER_TIPS = [8, 12, 16, 20]
