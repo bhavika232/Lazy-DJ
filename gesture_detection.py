@@ -6,7 +6,8 @@ class GestureDetector:
     FINGER_TIPS = [8, 12, 16, 20]
     FINGER_PIPS = [6, 10, 14, 18]
 
-    NEUTRAL_ANGLE = 130
+    NEUTRAL_ANGLE_LEFT = 130
+    NEUTRAL_ANGLE_RIGHT = 45
     TILT_THRESHOLD = 40
 
     def get_finger_states(self, landmarks):
@@ -23,7 +24,7 @@ class GestureDetector:
             angle += 360
         return angle
 
-    def detect_static(self, landmarks):
+    def detect_static(self, landmarks, hand="Left"):
         fingers = self.get_finger_states(landmarks)
         index, middle, ring, pinky = fingers
 
@@ -38,13 +39,24 @@ class GestureDetector:
 
         if index and middle and not ring and not pinky:
             angle = self.get_hand_angle(landmarks)
-            if angle < (self.NEUTRAL_ANGLE - self.TILT_THRESHOLD):
-                return "SWIPE_RIGHT"
-            if angle > (self.NEUTRAL_ANGLE + self.TILT_THRESHOLD):
-                return "SWIPE_LEFT"
+            #to check the finger angle for the neutral angle calculation: 
+            #print(f"hand: {hand}, angle: {angle:.1f}")
+
+            if hand == "Right":
+                if angle > 300 or angle < (self.NEUTRAL_ANGLE_RIGHT - self.TILT_THRESHOLD):
+                    return "SWIPE_RIGHT"
+                if self.NEUTRAL_ANGLE_RIGHT + self.TILT_THRESHOLD < angle < 300:
+                    return "SWIPE_LEFT"
+            else:
+                neutral = self.NEUTRAL_ANGLE_LEFT
+                if angle < (neutral - self.TILT_THRESHOLD):
+                    return "SWIPE_RIGHT"
+                if angle > (neutral + self.TILT_THRESHOLD):
+                    return "SWIPE_LEFT"
+
             return "TWO_FINGERS"
 
         return None
 
-    def detect(self, landmarks):
-        return self.detect_static(landmarks)
+    def detect(self, landmarks, hand="Left"):
+        return self.detect_static(landmarks, hand)

@@ -65,13 +65,10 @@ def main():
         gesture = None
 
         if results.multi_hand_landmarks:
-            for hand_landmarks in results.multi_hand_landmarks:
-                mp_draw.draw_landmarks(
-                    frame,
-                    hand_landmarks,
-                    mp_hands.HAND_CONNECTIONS,
-                )
-                gesture = detector.detect(hand_landmarks.landmark)
+            for hand_landmarks, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
+                mp_draw.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
+                hand_label = handedness.classification[0].label
+                gesture = detector.detect(hand_landmarks.landmark, hand_label)
 
         now = time.time()
         if gesture and (now - last_action_time) > COOLDOWN_SECONDS:
